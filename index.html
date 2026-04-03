@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Kay Cheska</title>
+    <style>
+        :root {
+            --primary-bg: #ffe4e1;
+            --accent: #ff69b4;
+            --text-color: #333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Container para sa mga tanong */
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 400px;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 { color: var(--text-color); font-size: 1.5rem; margin-bottom: 20px; }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            background-color: var(--accent);
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        /* No-Button: Instant teleport para hindi obvious ang galaw */
+        .no-btn {
+            position: fixed;
+            transition: none !important;
+            z-index: 9999;
+            min-width: 100px;
+        }
+
+        /* 3D Slider Section */
+        #final-screen {
+            display: none;
+            perspective: 1500px;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #000; /* Darker background para mas lutang ang images */
+        }
+
+        #final-screen h1 { color: white; margin-bottom: 100px; }
+
+        .slider {
+            width: 200px;
+            height: 250px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate 25s linear infinite; /* Mabagal na ikot */
+        }
+
+        @keyframes rotate {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .slider span {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: center;
+            transform-style: preserve-3d;
+            transform: rotateY(calc(var(--i) * 36deg)) translateZ(350px);
+        }
+
+        .slider span img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid white;
+            box-shadow: 0 5px 15px rgba(255,255,255,0.2);
+        }
+
+        /* Responsive adjustments para sa CP */
+        @media (max-width: 600px) {
+            .slider { width: 120px; height: 180px; }
+            .slider span { transform: rotateY(calc(var(--i) * 36deg)) translateZ(180px); }
+            h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-box" class="container">
+        <h1 id="question-text">Diba ikaw si Cheska?</h1>
+        <div class="btn-group" id="button-container">
+            </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Ayan, para sayo! Hahaha!</h1>
+        <div class="slider">
+            <span style="--i:1;"><img src="1.jpg" alt="1"></span>
+            <span style="--i:2;"><img src="2.jpg" alt="2"></span>
+            <span style="--i:3;"><img src="3.jpg" alt="3"></span>
+            <span style="--i:4;"><img src="1.jpg" alt="4"></span>
+            <span style="--i:5;"><img src="2.jpg" alt="5"></span>
+            <span style="--i:6;"><img src="3.jpg" alt="6"></span>
+            <span style="--i:7;"><img src="1.jpg" alt="7"></span>
+            <span style="--i:8;"><img src="2.jpg" alt="8"></span>
+            <span style="--i:9;"><img src="3.jpg" alt="9"></span>
+            <span style="--i:10;"><img src="1.jpg" alt="10"></span>
+        </div>
+        <audio id="bg-music" loop>
+            <source src="backburner.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        const questionText = document.getElementById('question-text');
+        const btnContainer = document.getElementById('button-container');
+        const gameBox = document.getElementById('game-box');
+        const finalScreen = document.getElementById('final-screen');
+        const music = document.getElementById('bg-music');
+
+        let currentStep = 0;
+
+        const steps = [
+            { 
+                q: "Diba ikaw si Cheska?", 
+                btns: [
+                    { text: "Yes", action: () => updateUI("Weh ikaw ba si Cheska?", [{text: "Oo ngani", action: () => nextStep() }]) },
+                    { text: "No", action: () => updateUI("De wala ikaw si Cheska e", [
+                        {text: "Oo ako nga si Cheska", action: () => nextStep() },
+                        {text: "Hindi nga ako si Cheska eh kulit", action: () => updateUI("Ikaw ngani si Cheska", [{text: "Oo na nga", action: () => nextStep() }]) }
+                    ]) }
+                ]
+            },
+            { 
+                q: "Diba ikaw ay isang Ferrera?", 
+                btns: [
+                    { text: "Yes", action: () => updateUI("Weh Ferrera ka ba?", [{text: "Oo ngani", action: () => nextStep() }]) },
+                    { text: "No", action: () => updateUI("De wala isa kang Ferrera e", [
+                        {text: "Oo na ako ay isang Ferrera", action: () => nextStep() },
+                        {text: "Hindi nga ako Ferrera eh kulit", action: () => updateUI("Ikaw ngani ay isang Ferrera", [{text: "Oo na nga", action: () => nextStep() }]) }
+                    ]) }
+                ]
+            },
+            { 
+                q: "May tanong ako payag ka?", 
+                btns: [
+                    { text: "Sige ano yun", action: () => nextStep() },
+                    { text: "Hindi ako papayag", action: () => updateUI("Sige na pumayag ka na libre kita", [
+                        {text: "Okay sige payag nako", action: () => nextStep() },
+                        {text: "Di parin ako papayag", action: () => updateUI("Wala kang magagawa kailangan mong pumayag", [{text: "Okay fine", action: () => nextStep() }]) }
+                    ]) }
+                ]
+            },
+            { 
+                q: "Ikaw ba ay ginawang rebound?", 
+                btns: [
+                    { text: "Yes", action: () => nextStep() },
+                    { text: "No", special: "run" }
+                ]
+            },
+            { 
+                q: "Ikaw ba ay ginawang backburner?", 
+                btns: [
+                    { text: "Yes", action: () => nextStep() },
+                    { text: "No", special: "run" }
+                ]
+            },
+            { 
+                q: "Ito para sayo", 
+                btns: [
+                    { text: "START", action: () => showFinal() }
+                ]
+            }
+        ];
+
+        function updateUI(text, buttons) {
+            questionText.innerText = text;
+            btnContainer.innerHTML = '';
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.innerText = b.text;
+                
+                if(b.special === "run") {
+                    btn.classList.add('no-btn');
+                    // Mouse hover for PC
+                    btn.addEventListener('mouseover', () => moveButton(btn));
+                    // Touch for CP - mas nakakaasar dahil tatalon agad
+                    btn.addEventListener('touchstart', (e) => {
+                        e.preventDefault(); 
+                        moveButton(btn);
+                    });
+                    btn.onclick = (e) => e.preventDefault();
+                } else {
+                    btn.onclick = b.action;
+                }
+                btnContainer.appendChild(btn);
+            });
+        }
+
+        function moveButton(btn) {
+            const padding = 30; 
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            const btnWidth = btn.offsetWidth;
+            const btnHeight = btn.offsetHeight;
+
+            // Random position logic na hindi lumalabas sa screen
+            const randomX = Math.floor(Math.random() * (screenWidth - btnWidth - (padding * 2))) + padding;
+            const randomY = Math.floor(Math.random() * (screenHeight - btnHeight - (padding * 2))) + padding;
+
+            btn.style.left = `${randomX}px`;
+            btn.style.top = `${randomY}px`;
+        }
+
+        function nextStep() {
+            currentStep++;
+            if(currentStep < steps.length) {
+                updateUI(steps[currentStep].q, steps[currentStep].btns);
+            }
+        }
+
+        function showFinal() {
+            gameBox.style.display = 'none';
+            finalScreen.style.display = 'flex';
+            music.play().catch(e => console.log("Music auto-play blocked, but should work after click."));
+        }
+
+        // Start initial question
+        updateUI(steps[0].q, steps[0].btns);
+    </script>
+</body>
+</html>
